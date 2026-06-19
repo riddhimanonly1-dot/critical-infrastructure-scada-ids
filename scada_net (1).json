@@ -1,0 +1,124 @@
+{
+  "name": "scada_net",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scada-cyber-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "d2a73461-2206-4401-80c1-5e499b803041",
+      "name": "Webhook",
+      "webhookId": "d71bb4e9-2d57-48f2-a6fa-55fbab447571"
+    },
+    {
+      "parameters": {
+        "sendTo": "guptariddhiman3@gmail.com",
+        "subject": "=🚨 CRITICAL SCADA INCIDENT:{{ $json.body.threat_signature }} Detected!",
+        "emailType": "text",
+        "message": "=ATTENTION EMERGENCY INCIDENT RESPONSE TEAM,  An automated network monitoring node has intercepted an unauthorized operational override attempt.  [INCIDENT DOSSIER] - Threat Vectors Isolated:  -{{ $json.body.alert_type }} Extracted Attack Footprint:{{ $json.body.raw_log_payload }}nt:  The security engine has systematically dispatched this packet. Verify firewall rules immediately.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a771d91e-7d25-448b-a4e0-ee0fc0cebdd9",
+      "name": "Send a message",
+      "webhookId": "ad1eb610-2fac-40b9-86ef-6d8f58e50b7d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q6DVUXUaUufORnmc",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Loop through all incoming data items passed from the webhook node\nfor (let i = 0; i < $input.all().length; i++) {\n  \n  // 2. Extract the raw text log string sent by detector.py\n  let rawLog = $input.all()[i].json.raw_log_payload || \"\";\n  let attackerIp = \"0.0.0.0\"; // Fallback placeholder IP\n\n  // 3. String manipulation to extract the IP (No regex libraries required)\n  if (rawLog.includes(\"|\")) {\n    let segments = rawLog.split(\"|\");\n    \n    for (let part of segments) {\n      if (part.includes(\"IP:\")) {\n        // Isolate the IP digits and trim hidden white spaces\n        attackerIp = part.split(\":\")[1].trim();\n        break;\n      }\n    }\n  }\n\n  // 4. Inject the automated security firewall fix into n8n's data loop\n  $input.all()[i].json.firewall_action_command = `sudo iptables -A INPUT -s ${attackerIp} -j DROP`;\n  $input.all()[i].json.isolated_attacker_ip = attackerIp;\n}\n\n// 5. Return the finalized clean data array back to n8n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5fb034a-683a-44dd-8f68-f283454793eb",
+      "name": "generate firewall  block command"
+    },
+    {
+      "parameters": {
+        "content": "## This neautralises the attacks\nnotes/)",
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "951a8829-5fad-41b3-816f-e588b549472c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## this send emails to user or developer\nnotes/)",
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        208,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "4ed489ef-1d1e-4d90-a512-d20a76386bbe",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "generate firewall  block command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate firewall  block command": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "71b70e8a-7d5f-4ae6-ad78-402c214c7fe7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b474ccc2aba5eb48ab731669401650b6c37a3745404a1f08bfb73b473fac5b37"
+  },
+  "nodeGroups": [],
+  "id": "HeBPKhDoh0lniawJ",
+  "tags": []
+}
